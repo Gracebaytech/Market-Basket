@@ -2,10 +2,22 @@ import unittest
 
 import pandas as pd
 
-from analytics import evaluate_three_month_average
+from analytics import evaluate_three_month_average, report_is_recent
 
 
 class ForecastEvaluationTests(unittest.TestCase):
+    def test_old_state_data_is_not_treated_as_a_current_report(self) -> None:
+        state_latest = pd.Timestamp("2023-01-01")
+        dataset_latest = pd.Timestamp("2026-11-01")
+
+        self.assertFalse(report_is_recent(state_latest, dataset_latest))
+
+    def test_report_within_two_months_of_dataset_latest_is_recent(self) -> None:
+        state_latest = pd.Timestamp("2026-10-01")
+        dataset_latest = pd.Timestamp("2026-11-01")
+
+        self.assertTrue(report_is_recent(state_latest, dataset_latest))
+
     def test_withholds_forecast_when_history_is_too_short(self) -> None:
         prices = pd.Series([10.0] * 17)
 

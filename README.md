@@ -22,7 +22,11 @@ reported WFP prices.
    ```
 
 The app expects the Nigeria-only CSV at `data/nigeria_food_prices.csv`.
-The included file is a subset of the WFP yearly CSV resources for 2025-2026.
+The included file is a subset of the WFP yearly CSV resources for 2021-2026,
+covering 13 states. Use the state selector and the "Latest report by state"
+panel to check how recent each state's observations are. For most states
+outside Adamawa, Borno, and Yobe, the latest report in this snapshot is from
+January 2023; do not treat those historical prices as current market quotes.
 
 ## Data source and attribution
 
@@ -38,8 +42,8 @@ Intergovernmental Organisations 3.0 (CC BY-IGO 3.0)**:
 This project filters source rows to Nigeria (`countryiso3 = NGA`) and includes
 the reported local price, date, location, commodity, unit, price type, and
 currency fields. The dashboard excludes the source's `non-food` category
-(including fuel). The current snapshot covers only the states and months listed
-in `data/ATTRIBUTION.txt`; it is not nationally representative. The source is
+(including fuel). The snapshot covers only the states and months listed in
+`data/ATTRIBUTION.txt`; it is not nationally representative. The source is
 updated periodically; the included CSV is a snapshot, not a live feed.
 
 ## How to read the charts

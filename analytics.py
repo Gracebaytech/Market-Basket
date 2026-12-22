@@ -10,6 +10,16 @@ class ForecastEvaluation(TypedDict):
     backtest_points: int
 
 
+def report_is_recent(
+    last_report_month: pd.Timestamp,
+    newest_data_month: pd.Timestamp,
+    max_age_months: int = 2,
+) -> bool:
+    return last_report_month >= newest_data_month - pd.DateOffset(
+        months=max_age_months
+    )
+
+
 def evaluate_three_month_average(
     monthly_prices: pd.Series,
     minimum_observations: int = 18,

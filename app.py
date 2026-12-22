@@ -5,7 +5,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from analytics import evaluate_three_month_average
+from analytics import evaluate_three_month_average, report_is_recent
 
 
 DATA_PATH = Path(__file__).parent / "data" / "nigeria_food_prices.csv"
@@ -123,13 +123,35 @@ st.markdown(
     "of a small basket using the latest available observations."
 )
 
+all_state_names = options_for(prices, "admin1")
+latest_dataset_month = prices["month"].max()
+all_state_latest_reports = prices.groupby("admin1")["date"].max().sort_index()
+
 with st.sidebar:
     st.header("Explore")
-    regions = options_for(prices, "admin1")
-    region_options = ["All reported states"] + regions
+    region_options = ["All reported states"] + all_state_names
     selected_region = st.selectbox("State", region_options)
     if selected_region != "All reported states":
         prices = prices[prices["admin1"] == selected_region].copy()
+        st.caption(
+            f"Latest report for {selected_region}: "
+            f"{prices['date'].max():%b %Y}."
+        )
+    else:
+        with st.expander("Latest report by state"):
+            state_reports = (
+                all_state_latest_reports.rename("Latest report")
+                .reset_index()
+                .rename(columns={"admin1": "State"})
+            )
+            state_reports["Latest report"] = state_reports[
+                "Latest report"
+            ].dt.strftime("%b %Y")
+            st.dataframe(
+                state_reports,
+                hide_index=True,
+                width="stretch",
+            )
 
     st.divider()
     st.caption(
@@ -153,9 +175,9 @@ st.caption(
     f"reported dates: {first_date} to {last_date}"
 )
 st.caption(
-    "State coverage in this snapshot: "
-    + ", ".join(options_for(prices, "admin1"))
-    + ". This is not a nationwide sample."
+    "States represented in this snapshot: "
+    + ", ".join(all_state_names)
+    + ". Coverage is uneven and is not nationally representative."
 )
 
 trends_tab, compare_tab, budget_tab = st.tabs(
@@ -202,9 +224,8 @@ with trends_tab:
             )
         )
         evaluation = evaluate_three_month_average(monthly)
-        latest_dataset_month = prices["month"].max()
-        series_is_recent = (
-            monthly.index[-1] >= latest_dataset_month - pd.DateOffset(months=2)
+        series_is_recent = report_is_recent(
+            monthly.index[-1], latest_dataset_month
         )
         if evaluation is None:
             st.info(
